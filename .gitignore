@@ -1,0 +1,106 @@
+#include <stdio.h>
+#include <stdlib.h>
+
+// Prototipos de funciones
+void registrarBitacora();
+void consultarBitacora();
+int solicitarNumeroPositivo(const char *mensaje);
+
+int main() {
+    int opcion;
+
+    // Bucle principal del menú
+    do {
+        printf("\n--- SISTEMA PAD-BIENESTAR (BITACORA) ---\n");
+        printf("1. Registrar informacion del dia\n");
+        printf("2. Consultar informacion guardada\n");
+        printf("3. Salir\n");
+        printf("Seleccione una opcion: ");
+        
+        // Validamos la entrada de la opción del menú
+        if (scanf("%d", &opcion) != 1) {
+            printf("Error: Entrada no valida.\n");
+            while (getchar() != '\n'); // Limpia el búfer de entrada
+            continue;
+        }
+
+        switch (opcion) {
+            case 1:
+                registrarBitacora();
+                break;
+            case 2:
+                consultarBitacora();
+                break;
+            case 3:
+                printf("Saliendo del sistema. ¡Hasta luego!\n");
+                break;
+            default:
+                printf("Opcion no valida. Intente de nuevo.\n");
+        }
+    } while (opcion != 3);
+
+    return 0;
+}
+
+// Función para solicitar un número entero y validar que sea positivo (>= 0)
+int solicitarNumeroPositivo(const char *mensaje) {
+    int numero;
+    do {
+        printf("%s", mensaje);
+        if (scanf("%d", &numero) != 1) {
+            printf("Por favor, ingrese un numero valido.\n");
+            while (getchar() != '\n'); // Limpia el búfer en caso de que escriban letras
+            numero = -1; // Fuerza la repetición del ciclo
+        } else if (numero < 0) {
+            printf("El numero no puede ser negativo. Intente de nuevo.\n");
+        }
+    } while (numero < 0);
+    return numero;
+}
+
+// Función para registrar los datos en el archivo "bitacora.txt"
+void registrarBitacora() {
+    // Abrimos el archivo en modo "a" (append) para añadir información al final sin borrar lo anterior
+    FILE *archivo = fopen("bitacora.txt", "a");
+    
+    // Validación de seguridad por si el archivo no se puede abrir/crear
+    if (archivo == NULL) {
+        printf("Error al abrir el archivo de bitacora.\n");
+        return;
+    }
+
+    printf("\n--- REGISTRO DE BITACORA ---\n");
+    int sesiones = solicitarNumeroPositivo("Ingrese el numero de sesiones activas del dia: ");
+    int turnos = solicitarNumeroPositivo("Ingrese el numero de turnos atendidos: ");
+
+    // Guardamos los datos formateados en el archivo usando fprintf
+    fprintf(archivo, "Sesiones Activas: %d | Turnos Atendidos: %d\n", sesiones, turnos);
+    
+    // Cerramos el archivo para asegurar que los datos se escriban en el disco
+    fclose(archivo);
+    
+    printf("¡Datos guardados correctamente en bitacora.txt!\n");
+}
+
+// Función para leer y mostrar en pantalla el contenido de "bitacora.txt"
+void consultarBitacora() {
+    // Abrimos el archivo en modo "r" (read) para lectura
+    FILE *archivo = fopen("bitacora.txt", "r");
+    char linea[100]; // Búfer para almacenar cada línea leída
+
+    // Si el archivo no existe o no se puede abrir
+    if (archivo == NULL) {
+        printf("\nNo se encontro ninguna bitacora registrada o el archivo no existe aun.\n");
+        return;
+    }
+
+    printf("\n--- CONTENIDO DE LA BITACORA ---\n");
+    
+    // Leemos el archivo línea por línea usando fgets hasta llegar al final (NULL)
+    while (fgets(linea, sizeof(linea), archivo) != NULL) {
+        printf("%s", linea); // Mostramos la línea en pantalla
+    }
+
+    // Cerramos el archivo de lectura
+    fclose(archivo);
+}
